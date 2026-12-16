@@ -7,6 +7,37 @@ Integrace zobrazí stav ovzduší z nejbližší stanice ČHMÚ (přes [Golemio 
 - Senzory složek: NO₂, PM10, PM2.5, O₃, SO₂, CO… (podle toho, co stanice měří)
 - Aktualizace každých 20 minut (data v API se stejně cachují 20 min)
 
+## Odkud se data berou
+Řetězec zdrojů má tři články:
+1. **ČHMÚ (Český hydrometeorologický ústav)** provozuje stanice, které měří znečištění ovzduší (NO₂, PM10, PM2.5, O₃, SO₂, CO…) a z naměřených hodnot počítá **hodinový index kvality ovzduší** (1A–5C, v integraci se zobrazuje tak, jak ho vrátí API).
+2. **Golemio** je datová platforma hlavního města Prahy, kterou provozuje Operátor ICT. Měření stanic ČHMÚ přebírá a zpřístupňuje je v jednotném API (<https://api.golemio.cz>, Output Gateway).
+3. **Tato integrace** se Golemia ptá přes REST API a výsledek ukazuje v Home Assistantu. Sama nic neměří ani nepočítá, jen předává hodnoty z API (index i složky).
+
+Používané endpointy (všechny `GET`, hlavička `X-Access-Token`):
+
+| Endpoint | K čemu |
+|---|---|
+| `/v2/airqualitystations?latlng=…&range=…` | stanice seřazené podle vzdálenosti od zadané polohy, včetně posledního měření (GeoJSON) |
+| `/v2/airqualitystations/indextypes` | číselník indexu: popis (cs/en) a barva pro každý kód 1A–5C |
+| `/v2/airqualitystations/componenttypes` | číselník složek: název a jednotka |
+
+Podle analýzy v [docs/analyza.md](docs/analyza.md) je rozhraní Microclimate v2 pro tento účel méně vhodné (bez prostorového filtru, řidší pokrytí), a proto se nepoužívá.
+
+**Aktuálnost dat:** hodnoty jsou hodinové. Odpovědi API mají cache 20 minut (`s-maxage=1200`), proto se integrace ve výchozím stavu ptá každých 20 minut a častější dotazy by nepřinesly nic nového. Čas poslední hodnoty je v atributu `naměřeno`. Data jsou ze stanic ČHMÚ a mohou být předběžná, nejde o ověřená měření.
+
+## Jak systém funguje
+```
+Golemio API ──► GolemioClient (api.py) ──► AirQualityCoordinator (coordinator.py) ──► senzory (sensor.py)
+ (data ČHMÚ)    HTTP dotazy, chyby           jeden periodický dotaz, sdílená data      index + jedna entita na složku
+```
+**1. Nastavení (config flow).** Po zadání API klíče a polohy (předvyplněna z Home Assistantu) se zavolá `/v2/airqualitystations` s parametrem `latlng`. API vrátí stanice seřazené podle vzdálenosti, integrace nabídne 10 nejbližších **aktivních** a nejbližší předvybere. Do konfigurace se uloží ID, název a souřadnice zvolené stanice a API klíč. Klíč je uložen jen v konfiguraci Home Assistantu, nikoli v repozitáři.
+
+**2. Aktualizace (coordinator).** Při startu se jednou stáhnou číselníky (indexy a složky). Poté se každých 20 minut (nastavitelné 15–240 min) znovu zavolá API s malým okruhem kolem vybrané stanice (`range` 200 m, při nezdaru 3 km) a z odpovědi se vybere stanice podle uloženého ID. Z ní se vezme hodinový index, hodnoty složek, čas měření a městská část. Všechny entity čtou tato sdílená data, takže jedna stanice znamená jeden dotaz na cyklus.
+
+**3. Entity (sensor).** Stavem hlavního senzoru je kód indexu (např. `1B`), popis a barva se doplní z číselníku. Pro každou složku, kterou stanice zrovna hlásí, vznikne vlastní senzor s jednotkou z číselníku a odpovídající device class (PM10, PM2.5, NO₂, O₃, SO₂, CO). Pokud stanice později začne hlásit novou složku, entita se přidá sama. Dočasně nehlášená složka je „nedostupná“.
+
+**4. Chyby.** Neplatný klíč (HTTP 401/403) spustí v Home Assistantu výzvu k novému přihlášení. Ostatní chyby sítě nebo API jen označí entity za nedostupné a při dalším cyklu se zkusí znovu. Stanice, která zmizela z odpovědi, vyvolá chybu aktualizace, dokud se neobjeví nebo ji nezměníte v Konfigurovat.
+
 ## Instalace
 **HACS:** HACS → ⋮ → Vlastní repozitáře → URL tohoto repozitáře, kategorie *Integrace* → Stáhnout → restart HA.
 **Ručně:** zkopírujte složku `custom_components/golemio_environment` do `config/custom_components/` a restartujte HA.
