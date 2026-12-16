@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Golemio – API klíč a poloha",
+        "description": "API klíč získáte zdarma na https://api.golemio.cz/api-keys/auth. Poloha je předvyplněna z nastavení Home Assistantu.",
+        "data": {
+          "api_key": "API klíč",
+          "latitude": "Zeměpisná šířka",
+          "longitude": "Zeměpisná délka",
+          "scan_interval": "Interval aktualizace (min, 15–240; doporučeno 20)"
+        }
+      },
+      "station": {
+        "title": "Výběr stanice",
+        "data": {
+          "station_id": "Stanice (seřazeno podle vzdálenosti)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Neplatný API klíč",
+      "cannot_connect": "Nelze se spojit s Golemio API",
+      "no_stations": "V okolí nebyla nalezena žádná aktivní stanice"
+    },
+    "abort": {
+      "already_configured": "Tato stanice je již nastavena"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "air_index": {
+        "name": "Index kvality ovzduší"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení Golemio",
+        "description": "Po změně polohy se znovu nabídne výběr nejbližší stanice.",
+        "data": {
+          "latitude": "Zeměpisná šířka",
+          "longitude": "Zeměpisná délka",
+          "scan_interval": "Interval aktualizace (min, 15–240; doporučeno 20)"
+        }
+      },
+      "station": {
+        "title": "Výběr stanice",
+        "data": {
+          "station_id": "Stanice (seřazeno podle vzdálenosti)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Neplatný API klíč",
+      "cannot_connect": "Nelze se spojit s Golemio API",
+      "no_stations": "V okolí nebyla nalezena žádná aktivní stanice"
+    }
+  }
+}

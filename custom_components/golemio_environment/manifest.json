@@ -1,0 +1,11 @@
+{
+  "domain": "golemio_environment",
+  "name": "Golemio Prostředí (kvalita ovzduší a mikroklima)",
+  "codeowners": ["@fsh80"],
+  "config_flow": true,
+  "documentation": "https://github.com/fsh80/pollution-golemio-ha",
+  "issue_tracker": "https://github.com/fsh80/pollution-golemio-ha/issues",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.2.0"
+}

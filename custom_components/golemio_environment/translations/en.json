@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Golemio – API key and location",
+        "description": "Get a free API key at https://api.golemio.cz/api-keys/auth. Location is prefilled from Home Assistant.",
+        "data": {
+          "api_key": "API key",
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "scan_interval": "Update interval (min, 15–240; recommended 20)"
+        }
+      },
+      "station": {
+        "title": "Choose station",
+        "data": {
+          "station_id": "Station (sorted by distance)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid API key",
+      "cannot_connect": "Cannot connect to Golemio API",
+      "no_stations": "No active station nearby"
+    },
+    "abort": {
+      "already_configured": "This station is already configured"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "air_index": {
+        "name": "Air quality index"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Golemio options",
+        "description": "After changing location you can pick the nearest station again.",
+        "data": {
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "scan_interval": "Update interval (min, 15–240; recommended 20)"
+        }
+      },
+      "station": {
+        "title": "Choose station",
+        "data": {
+          "station_id": "Station (sorted by distance)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid API key",
+      "cannot_connect": "Cannot connect to Golemio API",
+      "no_stations": "No active station nearby"
+    }
+  }
+}
